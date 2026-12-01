@@ -25,11 +25,43 @@ class DataVisualizerApp:
         main_frame = tk.Frame(self.root)
         main_frame.pack(fill=tk.BOTH, expand=True)
 
-        # Panel kontrol kiri
-        self.control_frame = tk.Frame(
-            main_frame, width=250, bg="lightblue", padx=10, pady=10
+        # Panel kontrol kiri dengan Scrollbar agar semua kontrol terlihat
+        left_wrapper = tk.Frame(main_frame, width=265, bg="lightblue")
+        left_wrapper.pack(side=tk.LEFT, fill=tk.Y)
+        left_wrapper.pack_propagate(False)
+
+        ctrl_canvas = tk.Canvas(left_wrapper, bg="lightblue", highlightthickness=0)
+        scrollbar = ttk.Scrollbar(
+            left_wrapper, orient="vertical", command=ctrl_canvas.yview
         )
-        self.control_frame.pack(side=tk.LEFT, fill=tk.Y)
+        self.control_frame = tk.Frame(ctrl_canvas, bg="lightblue", padx=10, pady=10)
+
+        self.control_frame.bind(
+            "<Configure>",
+            lambda e: ctrl_canvas.configure(scrollregion=ctrl_canvas.bbox("all")),
+        )
+        control_window = ctrl_canvas.create_window(
+            (0, 0), window=self.control_frame, anchor="nw"
+        )
+        ctrl_canvas.bind(
+            "<Configure>",
+            lambda e: ctrl_canvas.itemconfigure(control_window, width=e.width),
+        )
+        ctrl_canvas.configure(yscrollcommand=scrollbar.set)
+
+        ctrl_canvas.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
+        scrollbar.pack(side=tk.RIGHT, fill=tk.Y)
+
+        def scroll_control_panel(event):
+            widget = self.root.winfo_containing(event.x_root, event.y_root)
+            while widget is not None:
+                if widget in (left_wrapper, ctrl_canvas, self.control_frame):
+                    ctrl_canvas.yview_scroll(int(-event.delta / 120), "units")
+                    return "break"
+                widget = widget.master
+            return None
+
+        self.root.bind_all("<MouseWheel>", scroll_control_panel, add="+")
 
         # Area plot kanan
         self.plot_frame = tk.Frame(main_frame, bg="white")
