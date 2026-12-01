@@ -1,3 +1,7 @@
+#Nama: Hesti Febriyani
+#NIM: 24106050010
+Matkul: Pemrograman Platform Desktop
+
 # Modul 7: Integrasi Matplotlib ke dalam Tkinter
 
 ## Aplikasi utama
