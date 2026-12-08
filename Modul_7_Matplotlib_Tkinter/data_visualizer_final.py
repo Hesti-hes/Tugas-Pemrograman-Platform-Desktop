@@ -20,14 +20,11 @@ class DataVisualizerApp:
         self.realtime_active = tk.BooleanVar(value=False)
         self.use_subplot = tk.BooleanVar(value=False)
 
-        # Setup status bar (Praktikum 4.5)
         self.setup_status_bar()
 
-        # Frame utama
         main_frame = tk.Frame(self.root)
         main_frame.pack(fill=tk.BOTH, expand=True)
 
-        # Panel kontrol kiri dengan Scrollbar agar semua kontrol terlihat
         left_wrapper = tk.Frame(main_frame, width=265, bg="lightblue")
         left_wrapper.pack(side=tk.LEFT, fill=tk.Y)
         left_wrapper.pack_propagate(False)
@@ -65,7 +62,6 @@ class DataVisualizerApp:
 
         self.root.bind_all("<MouseWheel>", scroll_control_panel, add="+")
 
-        # Area plot kanan
         self.plot_frame = tk.Frame(main_frame, bg="white")
         self.plot_frame.pack(side=tk.RIGHT, fill=tk.BOTH, expand=True)
 
@@ -78,15 +74,11 @@ class DataVisualizerApp:
         self.toolbar = NavigationToolbar2Tk(self.canvas, self.plot_frame)
         self.toolbar.update()
 
-        # Setup kontrol Bagian 1 - 3
         self.setup_controls()
-
-        # Setup kontrol Bagian 4 (Praktikum 4.1 - 4.4)
         self.setup_export_controls()
         self.setup_interactive_features()
         self.setup_theme_controls()
 
-        # Setup Bagian 5 (Menu Bar, Shortcuts, Window Closing)
         self.create_menu_bar()
         self.setup_keyboard_shortcuts()
         self.root.protocol("WM_DELETE_WINDOW", self.on_closing)
@@ -94,9 +86,6 @@ class DataVisualizerApp:
         self.update_plot()
         self.update_status("Ready - Load data or use function generator")
 
-    # =========================================================================
-    # KONTROL BAGIAN 1 - 3 (FUNGSI, DATA CSV, REAL-TIME)
-    # =========================================================================
     def setup_controls(self):
         tk.Label(
             self.control_frame,
@@ -185,7 +174,6 @@ class DataVisualizerApp:
             length=180,
         ).pack(pady=2)
 
-        # Kontrol Data (Praktikum 3.1 & 3.2)
         tk.Button(
             self.control_frame,
             text="Load CSV",
@@ -215,7 +203,6 @@ class DataVisualizerApp:
         plot_type_combo.pack(pady=5)
         plot_type_combo.bind("<<ComboboxSelected>>", self.on_plot_type_change)
 
-        # Kontrol Real-Time (Praktikum 3.3)
         self.stream_btn = tk.Button(
             self.control_frame,
             text="Start Real-Time",
@@ -230,9 +217,6 @@ class DataVisualizerApp:
         self.use_subplot.set(self.plot_type.get() == "subplots")
         self.plot_data_advanced()
 
-    # =========================================================================
-    # PRAKTIKUM 4.1 & 4.2: EXPORT DAN SAVE FUNCTIONALITY
-    # =========================================================================
     def setup_export_controls(self):
         export_separator = tk.Frame(self.control_frame, height=2, bg="darkblue")
         export_separator.pack(fill=tk.X, pady=20)
@@ -346,9 +330,6 @@ class DataVisualizerApp:
 
             self.safe_execute(_export, "Gagal mengekspor data")
 
-    # =========================================================================
-    # PRAKTIKUM 4.3: CLICK EVENT UNTUK ANNOTATION
-    # =========================================================================
     def setup_interactive_features(self):
         self.annotations = []
         self.interactive_mode = tk.BooleanVar(value=False)
@@ -425,9 +406,6 @@ class DataVisualizerApp:
         if hasattr(self, "canvas"):
             self.canvas.draw()
 
-    # =========================================================================
-    # PRAKTIKUM 4.4: THEME DAN STYLE CUSTOMIZATION
-    # =========================================================================
     def setup_theme_controls(self):
         tk.Label(
             self.control_frame,
@@ -505,9 +483,6 @@ class DataVisualizerApp:
             except Exception:
                 return ["blue", "red", "green", "orange", "purple", "brown"][:n_colors]
 
-    # =========================================================================
-    # PRAKTIKUM 4.5: STATUS BAR DAN PERFORMANCE INFO
-    # =========================================================================
     def setup_status_bar(self):
         self.status_bar = tk.Frame(self.root, bg="gray", height=30)
         self.status_bar.pack(side=tk.BOTTOM, fill=tk.X)
@@ -532,14 +507,10 @@ class DataVisualizerApp:
         duration = (end_time - start_time) * 1000
         self.perf_label.config(text=f"Render time: {duration:.1f}ms")
 
-    # =========================================================================
-    # PRAKTIKUM 5.1 & 5.2: MENU BAR, SHORTCUTS, & ERROR HANDLING
-    # =========================================================================
     def create_menu_bar(self):
         menubar = tk.Menu(self.root)
         self.root.config(menu=menubar)
 
-        # File menu
         file_menu = tk.Menu(menubar, tearoff=0)
         menubar.add_cascade(label="File", menu=file_menu)
         file_menu.add_command(
@@ -562,7 +533,6 @@ class DataVisualizerApp:
             label="Exit", command=self.on_closing, accelerator="Ctrl+Q"
         )
 
-        # View menu
         view_menu = tk.Menu(menubar, tearoff=0)
         menubar.add_cascade(label="View", menu=view_menu)
         view_menu.add_checkbutton(
@@ -584,7 +554,6 @@ class DataVisualizerApp:
         )
         view_menu.add_command(label="Reset View", command=self.reset_view)
 
-        # Tools menu
         tools_menu = tk.Menu(menubar, tearoff=0)
         menubar.add_cascade(label="Tools", menu=tools_menu)
         tools_menu.add_checkbutton(
@@ -596,7 +565,6 @@ class DataVisualizerApp:
         tools_menu.add_command(label="Statistics", command=self.show_statistics)
         tools_menu.add_command(label="Data Info", command=self.show_data_info)
 
-        # Help menu
         help_menu = tk.Menu(menubar, tearoff=0)
         menubar.add_cascade(label="Help", menu=help_menu)
         help_menu.add_command(
@@ -754,7 +722,6 @@ Developed for educational purposes."""
             self.root.destroy()
 
     def safe_execute(self, func, error_message="An error occurred"):
-        """Wrapper untuk menjalankan fungsi dengan error handling yang baik"""
         try:
             return func()
         except Exception as e:
@@ -764,7 +731,6 @@ Developed for educational purposes."""
             return None
 
     def validate_data_requirements(self, min_numeric_cols=1):
-        """Validasi apakah data memenuhi requirements minimum"""
         if self.current_data is None:
             messagebox.showwarning("Data Required", "Please load or generate data first!")
             return False
@@ -779,9 +745,6 @@ Developed for educational purposes."""
 
         return True
 
-    # =========================================================================
-    # METHOD PLOT BAGIAN 1 - 3 + OPTIMISASI BAGIAN 5
-    # =========================================================================
     def update_plot(self):
         start_time = time.time()
         self.update_status("Plotting function...")
